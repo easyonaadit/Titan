@@ -36,9 +36,13 @@ int yyparse(void);
 } 
 
 %token <string_value> IDENTIFIER
+%token <integer_value> INTEGER_LITERAL
+%token <float_value> FLOAT_LITERAL
+%token <bool_value> TRUE FALSE
 %token <line_number> CLASS
 %token <line_number> OPEN_BRACES CLOSE_BRACES
 %token <line_number> PUBLIC PRIVATE PROTECTED
+%token <line_number> FLOATING_TYPE INTEGER_TYPE BOOLEAN_TYPE SEMICOLON ASSIGNMENT
 
 %%
 start : s 
@@ -51,7 +55,23 @@ access_modifier : PUBLIC
 
 classname : IDENTIFIER
 
-class_body : ;
+class_body : var_init class_body
+| var_decl class_body
+| var_assign class_body
+| ;
+
+var_decl : type IDENTIFIER SEMICOLON
+var_init : type IDENTIFIER ASSIGNMENT var_val SEMICOLON
+var_assign : IDENTIFIER ASSIGNMENT var_val SEMICOLON
+
+var_val : TRUE
+| FALSE
+| INTEGER_LITERAL
+| FLOAT_LITERAL
+
+type : INTEGER_TYPE
+| FLOATING_TYPE
+| BOOLEAN_TYPE
 
 %%
 
