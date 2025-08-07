@@ -1,0 +1,6 @@
+*.exe
+*.yy.c
+*.tab.h
+*.tab.c
+*.out
+
