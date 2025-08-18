@@ -1,6 +1,6 @@
 %{
 // ----------------------------------
-// bison -y -d parser.y
+// bison -y -d parser.y -Wcounterexamples 
 // ----------------------------------
 #include <stdio.h>
 #include <stdint.h>
@@ -32,46 +32,98 @@ int yyparse(void);
         char *value;
         int line_number;
     } string_value;
+    struct{
+        char *name;
+        // char *access_modifier;
+        int line_number;
+    } class_declaration;
+    struct{
+        char *name;
+        char *type;
+        int line_number;
+    } function_declaration;
+    struct{
+        char *name;
+        char *type;
+        char *value;
+        int line_number;
+    } variable_declaration;
     int line_number;
 } 
 
-%token <string_value> IDENTIFIER
+%token <class_declaration> CLASS_DECL
+%token <function_declaration> FUNCTION_DECL
+%token <variable_declaration> GLOBAL_VAR_DECL FORMAL_PARAMETER VAR_DECL VAR_INITIALIZATION VAR_ASSIGN
+%token <line_number> RETURN SEMICOLON IF OPEN_BRACES CLOSE_BRACES GREATER_EQUALS GREATER_THAN LESSER_EQUALS LESSER_THAN EQUALS NOT_EQUALS ELSE PLUS MINUS MUL DIV OPEN_PARAENTHESES CLOSE_PARAENTHESES TRUE FALSE
 %token <integer_value> INTEGER_LITERAL
 %token <float_value> FLOAT_LITERAL
-%token <bool_value> TRUE FALSE
-%token <line_number> CLASS
-%token <line_number> OPEN_BRACES CLOSE_BRACES
-%token <line_number> PUBLIC PRIVATE PROTECTED
-%token <line_number> FLOATING_TYPE INTEGER_TYPE BOOLEAN_TYPE SEMICOLON ASSIGNMENT
+%token <string_value> IDENTIFIER
+
 
 %%
 start : s 
-s : access_modifier CLASS classname OPEN_BRACES class_body CLOSE_BRACES
-
-access_modifier : PUBLIC
-| PRIVATE
-| PROTECTED
+s : CLASS_DECL class_body {printf("\n");}
 | ;
 
-classname : IDENTIFIER
+class_body : global_variable function
 
-class_body : var_init class_body
-| var_decl class_body
-| var_assign class_body
+global_variable : GLOBAL_VAR_DECL global_variable
 | ;
 
-var_decl : type IDENTIFIER SEMICOLON
-var_init : type IDENTIFIER ASSIGNMENT var_val SEMICOLON
-var_assign : IDENTIFIER ASSIGNMENT var_val SEMICOLON
+function : function_block function
+| ;
 
-var_val : TRUE
-| FALSE
+function_block : FUNCTION_DECL formal_parameters function_body
+
+formal_parameters : FORMAL_PARAMETER formal_parameters
+| ;
+
+function_body : block
+| ;
+
+block : statement block
+| statement;
+
+statement : return_statement
+| variable_statement
+| if_statement
+
+return_statement : RETURN exp SEMICOLON
+
+variable_statement : VAR_INITIALIZATION
+| VAR_DECL
+| VAR_ASSIGN
+
+if_statement : IF exp OPEN_BRACES block CLOSE_BRACES
+| IF exp OPEN_BRACES block CLOSE_BRACES else
+
+else : ELSE OPEN_BRACES block CLOSE_BRACES
+
+exp : exp GREATER_THAN c
+| exp LESSER_THAN c
+| exp GREATER_EQUALS c
+| exp LESSER_EQUALS c
+| exp EQUALS c
+| exp NOT_EQUALS c
+| c
+c : c PLUS x
+| c MINUS x
+| x
+x : x MUL f
+| x DIV f
+| f
+f : id
+| OPEN_PARAENTHESES exp CLOSE_PARAENTHESES
+
+id : IDENTIFIER
 | INTEGER_LITERAL
 | FLOAT_LITERAL
+| bool_val
 
-type : INTEGER_TYPE
-| FLOATING_TYPE
-| BOOLEAN_TYPE
+bool_val : TRUE
+| FALSE
+
+
 
 %%
 
