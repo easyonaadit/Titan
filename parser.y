@@ -36,6 +36,7 @@ expressionTree root;
         int line_number;
     } string_value;
     int line_number;
+    struct expression *expression_Tree;
 } 
 
 %token <string_value> IDENTIFIER
@@ -47,6 +48,8 @@ expressionTree root;
 %token <line_number> PUBLIC PRIVATE PROTECTED VOID
 %token <line_number> FLOATING_TYPE INTEGER_TYPE BOOLEAN_TYPE SEMICOLON ASSIGNMENT
 %token <line_number> GREATER_EQUALS GREATER_THAN LESSER_EQUALS LESSER_THAN EQUALS NOT_EQUALS PLUS MINUS MUL DIV
+
+%type <expression_Tree> id
 
 %%
 start : s
@@ -117,7 +120,7 @@ x : x MUL f
 f : id
 | OPEN_PARAENTHESES exp CLOSE_PARAENTHESES
 id : IDENTIFIER
-| INTEGER_LITERAL
+| INTEGER_LITERAL { $$ = ConstantExpression($1.value);}
 | FLOAT_LITERAL
 | TRUE
 | FALSE
