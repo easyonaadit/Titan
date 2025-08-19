@@ -2,15 +2,15 @@
 // ----------------------------------
 // bison -y -d parser.y
 // ----------------------------------
-#include <stdio.h>
-#include <stdint.h>
-#include <stdlib.h>
+#include "treeDefinitions.h"
 extern int current_line_number;
 extern FILE *yyin;
 #define yywrap() 1
 int yyerror(char *s);
 int yylex();
 int yyparse(void);
+
+expressionTree root;
 
 
 // TODO: enforce the rule that all global variables must be declared before function decleration in the parser.
@@ -28,7 +28,7 @@ int yyparse(void);
         int line_number;
     } float_value;
     struct{
-        uint8_t value; 
+        int8_t value; 
         int line_number;
     } bool_value;
     struct{
@@ -119,8 +119,7 @@ f : id
 id : IDENTIFIER
 | INTEGER_LITERAL
 | FLOAT_LITERAL
-| bool_val
-bool_val : TRUE
+| TRUE
 | FALSE
 
 %%

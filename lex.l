@@ -56,7 +56,7 @@ false             {yylval.line_number = current_line_number; return FALSE;}
 ">"                 {yylval.line_number = current_line_number; return GREATER_THAN;}
 "=="                 {yylval.line_number = current_line_number; return EQUALS;}
 "!="                 {yylval.line_number = current_line_number; return NOT_EQUALS;}
-{IDENTIFIER}   {yylval.string_value.value = malloc(sizeof(char) * (strlen(yytext)+1));
+{IDENTIFIER}   {yylval.string_value.value = (char *)malloc(sizeof(char) * (strlen(yytext)+1));
                      strcpy(yylval.string_value.value,yytext);
                      yylval.string_value.line_number = current_line_number;
                      return IDENTIFIER;}
