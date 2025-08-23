@@ -34,16 +34,28 @@ protected               {yylval.line_number = current_line_number; return PROTEC
 return               {yylval.line_number = current_line_number; return RETURN;}
 if               {yylval.line_number = current_line_number; return IF;}
 else               {yylval.line_number = current_line_number; return ELSE;}
-int                 {yylval.line_number = current_line_number; return INTEGER_TYPE;}
-float               {yylval.line_number = current_line_number; return FLOATING_TYPE;}
-boolean             {yylval.line_number = current_line_number; return BOOLEAN_TYPE;}
-void             {yylval.line_number = current_line_number; return VOID;}
+int                 {yylval.string_value.value = (char *)malloc(sizeof(char) * (strlen(yytext)+1));
+                     strcpy(yylval.string_value.value,yytext);
+                     yylval.string_value.line_number = current_line_number; 
+                     return INTEGER_TYPE;}
+float               {yylval.string_value.value = (char *)malloc(sizeof(char) * (strlen(yytext)+1));
+                     strcpy(yylval.string_value.value,yytext);
+                     yylval.string_value.line_number = current_line_number; return FLOATING_TYPE;}
+boolean             {yylval.string_value.value = (char *)malloc(sizeof(char) * (strlen(yytext)+1));
+                     strcpy(yylval.string_value.value,yytext);
+                     yylval.string_value.line_number = current_line_number; return BOOLEAN_TYPE;}
+void             {yylval.string_value.value = (char *)malloc(sizeof(char) * (strlen(yytext)+1));
+                     strcpy(yylval.string_value.value,yytext);
+                     yylval.string_value.line_number = current_line_number; return VOID;}
 true             {yylval.line_number = current_line_number; return TRUE;}
 false             {yylval.line_number = current_line_number; return FALSE;}
 "{"                 {yylval.line_number = current_line_number; return OPEN_BRACES;}
 "}"                 {yylval.line_number = current_line_number; return CLOSE_BRACES;}
 "("                 {yylval.line_number = current_line_number; return OPEN_PARAENTHESES;}
 ")"                 {yylval.line_number = current_line_number; return CLOSE_PARAENTHESES;}
+"["                 {yylval.line_number = current_line_number; return OPEN_BRACKET;}
+"]"                 {yylval.line_number = current_line_number; return CLOSE_BRACKET;}
+","                 {yylval.line_number = current_line_number; return COMMA;}
 "="                 {yylval.line_number = current_line_number; return ASSIGNMENT;}
 ";"                 {yylval.line_number = current_line_number; return SEMICOLON;}
 "+"                 {yylval.line_number = current_line_number; return PLUS;}
