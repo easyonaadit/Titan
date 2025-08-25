@@ -50,7 +50,18 @@ expressionTree root;
     struct ASTstatementList_* ASTstatementList;
     struct ASTstatement_ *ASTstatement;
     struct ASTvariable_ *ASTvariable;
-} 
+    struct {
+        enum { Function_decl, Var_decl} kind;
+        union {
+        struct ASTfunctionDec_ *func;
+        struct ASTinstanceVarDec_ *var;
+        } u;
+    } funcvardecl;
+    struct {
+        struct ASTfunctionDecList_ *func_list;
+        struct ASTinstanceVarDecList_ *var_list;
+    } func_var_decl_list;
+}
 
 %token <string_value> IDENTIFIER
 %token <integer_value> INTEGER_LITERAL
@@ -65,25 +76,57 @@ expressionTree root;
 
 %type <ASTprogram> start
 %type <ASTclass> s
-%type <ASTexpression> id exp c x f decl_rest
+%type <ASTexpression> id exp c x f
 %type <line_number> access_modifier
 %type <ASTinstanceVarDec> var
 %type <string_value> type return_type
 %type <ASTinstanceVarDecList> instance_vars
 %type <ASTclassList> class_list
-%type <ASTfunctionDecList> functions_list
-%type <ASTfunctionDec> function
 %type <ASTformalList> formals
 %type <ASTformal> formal_param
 %type <ASTstatementList> body else
 %type <ASTstatement> statement
 %type <ASTvariable> variable
+%type <funcvardecl> decl_rest func_var_decl
+%type <func_var_decl_list> decls
+%start start
 
 %%
 start : class_list {printf("DONEEEE\n"); $$ = ASTProgram(/*line number = */ 1, $1);}
 class_list : class_list s { $$ = ASTClassList(/*line number=*/ 1, $2, $1);}
 | { $$ = NULL;}
-s : access_modifier CLASS IDENTIFIER OPEN_BRACES instance_vars functions_list CLOSE_BRACES { $$ = ASTClass($1, $3.value, $5, $6);}
+s : access_modifier CLASS IDENTIFIER OPEN_BRACES decls CLOSE_BRACES { $$ = ASTClass($1, $3.value, $5.var_list, $5.func_list);}
+
+decls : decls func_var_decl {
+    if ($2.kind == Var_decl){
+        $$.var_list = ASTInstanceVarDecList(/*line number =*/ 1, $2.u.var, $1.var_list);
+    }
+    else {
+        $$.func_list = ASTFunctionDecList(/*line number =*/ 1, $2.u.func, $1.func_list);
+    }
+}
+| { $$.var_list = NULL; $$.func_list = NULL;}
+
+func_var_decl : type IDENTIFIER decl_rest {
+    if ($3.kind == Var_decl){
+        $3.u.var->type = strdup($1.value);
+        $3.u.var->name = strdup($2.value);
+        $$ = $3;
+        printf("if-var\n");
+    } else {
+        printf("else -func\n");
+        $3.u.func->returntype = strdup($1.value);
+        $3.u.func->name = strdup($2.value);
+        $$ = $3;
+    }
+}
+decl_rest : SEMICOLON { $$.kind = Var_decl; printf("varrrr\n");$$.u.var = ASTInstanceVarDec($1, "NULL", "NULL", 0);printf("varrrr\n");}
+| OPEN_BRACKET INTEGER_LITERAL CLOSE_BRACKET SEMICOLON { $$.kind = Var_decl; $$.u.var = ASTInstanceVarDec($1, "NULL", "NULL", 1);}
+| OPEN_BRACKET INTEGER_LITERAL CLOSE_BRACKET OPEN_BRACKET INTEGER_LITERAL CLOSE_BRACKET SEMICOLON { $$.kind = Var_decl; $$.u.var = ASTInstanceVarDec($1, "NULL", "NULL", 2);}
+| OPEN_PARAENTHESES formals CLOSE_PARAENTHESES SEMICOLON { $$.kind = Function_decl; $$.u.func = ASTPrototype(/*line number = */$1, "NULL", "NULL", $2);}
+| OPEN_PARAENTHESES formals CLOSE_PARAENTHESES OPEN_BRACES body CLOSE_BRACES { 
+    $$.kind = Function_decl;
+    $$.u.func = ASTFunctionDef(/*line number = */$1, "NULL", "NULL", $2, $5);}
 
 instance_vars : instance_vars var { $$ = ASTInstanceVarDecList(/*line number =*/ 1, $2, $1);}
 | { $$ = NULL;}
@@ -91,19 +134,10 @@ instance_vars : instance_vars var { $$ = ASTInstanceVarDecList(/*line number =*/
 var : type IDENTIFIER SEMICOLON { $$ = ASTInstanceVarDec($2.line_number, $1.value, $2.value, 0);}
 | type IDENTIFIER OPEN_BRACKET INTEGER_LITERAL CLOSE_BRACKET SEMICOLON { $$ = ASTInstanceVarDec($2.line_number, $1.value, $2.value, 1);}
 | type IDENTIFIER OPEN_BRACKET INTEGER_LITERAL CLOSE_BRACKET OPEN_BRACKET INTEGER_LITERAL CLOSE_BRACKET SEMICOLON { $$ = ASTInstanceVarDec($2.line_number, $1.value, $2.value, 2);}
-decl_rest : SEMICOLON { $$ = NULL;}
-| ASSIGNMENT exp SEMICOLON {$$ = $2;}
 
 access_modifier : PUBLIC
 | PRIVATE
 | PROTECTED
-
-functions_list : functions_list function { $$ = ASTFunctionDecList(/*line number =*/1, $2, $1);}
-| { $$ = NULL;}
-
-function : return_type IDENTIFIER OPEN_PARAENTHESES formals CLOSE_PARAENTHESES SEMICOLON { $$ = ASTPrototype(/*line number = */1, $1.value, $2.value, $4);}
-| return_type IDENTIFIER OPEN_PARAENTHESES formals CLOSE_PARAENTHESES OPEN_BRACES body CLOSE_BRACES { 
-    $$ = ASTFunctionDef(/*line number = */1, $1.value, $2.value, $4, $7);}
 
 formals : formals formal_param { $$ = ASTFormalList(1, $2, $1);}
 | formals COMMA { $$ = $1;}
@@ -127,7 +161,7 @@ statement : variable ASSIGNMENT exp SEMICOLON { $$ = ASTAssignStm(1, $1, $3);}
 | type IDENTIFIER ASSIGNMENT exp SEMICOLON { $$ = ASTVarDecStm(1, $1.value, $2.value, 0, $4);}
 | type IDENTIFIER OPEN_BRACKET CLOSE_BRACKET ASSIGNMENT exp SEMICOLON { $$ = ASTVarDecStm(1, $1.value, $2.value, 1, $6);}
 | type IDENTIFIER OPEN_BRACKET CLOSE_BRACKET OPEN_BRACKET CLOSE_BRACKET ASSIGNMENT exp SEMICOLON { $$ = ASTVarDecStm(1, $1.value, $2.value, 2, $8);}
-| RETURN exp { $$ = ASTReturnStm(1, $2);}
+| RETURN exp SEMICOLON{ $$ = ASTReturnStm(1, $2);}
 
 else : ELSE OPEN_BRACES body CLOSE_BRACES { $$ = $3;}
 
