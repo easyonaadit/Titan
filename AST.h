@@ -219,3 +219,5 @@ ASTexpressionList ASTExpressionList(int line, ASTexpression first, ASTexpression
 ASTvariable ASTBaseVar(int line, char *name);
 ASTvariable ASTClassVar(int line, ASTvariable base, char *instance);
 ASTvariable ASTArrayVar(int line, ASTvariable base, ASTexpression index);
+
+void printAST(ASTprogram program);

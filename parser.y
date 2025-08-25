@@ -10,11 +10,13 @@ int yyerror(char *s);
 int yylex();
 int yyparse(void);
 
-expressionTree root;
+ASTprogram program;
 
 
 // TODO: enforce the rule that all global variables must be declared before function decleration in the parser.
 // TODO: support array types
+// TODO: the AST parse tree for class_list is built in reverse order. pretty printing it is more diffcult this way.
+// TODO: figure out function vs variable types. right now variables can also be assigned a void type.
 
 %}
 
@@ -92,7 +94,7 @@ expressionTree root;
 %start start
 
 %%
-start : class_list {printf("DONEEEE\n"); $$ = ASTProgram(/*line number = */ 1, $1);}
+start : class_list { $$ = ASTProgram(/*line number = */ 1, $1); printAST($$);}
 class_list : class_list s { $$ = ASTClassList(/*line number=*/ 1, $2, $1);}
 | { $$ = NULL;}
 s : access_modifier CLASS IDENTIFIER OPEN_BRACES decls CLOSE_BRACES { $$ = ASTClass($1, $3.value, $5.var_list, $5.func_list);}
@@ -112,15 +114,13 @@ func_var_decl : type IDENTIFIER decl_rest {
         $3.u.var->type = strdup($1.value);
         $3.u.var->name = strdup($2.value);
         $$ = $3;
-        printf("if-var\n");
     } else {
-        printf("else -func\n");
         $3.u.func->returntype = strdup($1.value);
         $3.u.func->name = strdup($2.value);
         $$ = $3;
     }
 }
-decl_rest : SEMICOLON { $$.kind = Var_decl; printf("varrrr\n");$$.u.var = ASTInstanceVarDec($1, "NULL", "NULL", 0);printf("varrrr\n");}
+decl_rest : SEMICOLON { $$.kind = Var_decl; $$.u.var = ASTInstanceVarDec($1, "NULL", "NULL", 0);}
 | OPEN_BRACKET INTEGER_LITERAL CLOSE_BRACKET SEMICOLON { $$.kind = Var_decl; $$.u.var = ASTInstanceVarDec($1, "NULL", "NULL", 1);}
 | OPEN_BRACKET INTEGER_LITERAL CLOSE_BRACKET OPEN_BRACKET INTEGER_LITERAL CLOSE_BRACKET SEMICOLON { $$.kind = Var_decl; $$.u.var = ASTInstanceVarDec($1, "NULL", "NULL", 2);}
 | OPEN_PARAENTHESES formals CLOSE_PARAENTHESES SEMICOLON { $$.kind = Function_decl; $$.u.func = ASTPrototype(/*line number = */$1, "NULL", "NULL", $2);}
@@ -176,6 +176,7 @@ decleration_rest : SEMICOLON
 type : INTEGER_TYPE { $$ = $1;}
 | FLOATING_TYPE { $$ = $1;}
 | BOOLEAN_TYPE { $$ = $1;}
+| VOID { $$ = $1;}
 
 exp : exp GREATER_THAN c { $$ = ASTOpExp($2, AST_GT, $1, $3);}
 | exp LESSER_THAN c { $$ = ASTOpExp($2, AST_LT, $1, $3);}

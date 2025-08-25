@@ -43,7 +43,6 @@ ASTinstanceVarDecList ASTInstanceVarDecList(int line, ASTinstanceVarDec first, A
 }
 
 ASTfunctionDec ASTFunctionDef(int line, char *returntype, char *name, ASTformalList formals, ASTstatementList body) {
-    printf("retunr: %d\n", 1099989895);
     ASTfunctionDec retval = (ASTfunctionDec) malloc(sizeof(struct ASTfunctionDec_));
     retval->line = line;
     retval->returntype = strdup(returntype);
@@ -262,4 +261,50 @@ ASTvariable ASTArrayVar(int line, ASTvariable base, ASTexpression index) {
     retval->u.arrayvar.base = base;
     retval->u.arrayvar.index = index;
     return retval;
+}
+
+void printASTInstanceVar(ASTinstanceVarDec instancevar) {
+    printf("\t %d: (%s)%s\n", instancevar->line, instancevar->type, instancevar->name);
+}
+
+void printASTFunctionDecls(ASTfunctionDec function) {
+    printf("\t %d: %s %s(", function->line, function->returntype, function->name);
+    ASTformalList formals = function->formals;
+    while (formals != NULL) {
+        printf("%s %s", formals->first->type, formals->first->name);
+        if(formals->next == NULL) {
+            break;
+        }
+        else {
+            printf(", ");
+        }
+        formals = formals->next;
+    }
+    printf(")\n");
+}
+
+void printASTClassDef(ASTclass class) {
+    printf("%d: Class %s\n", class->line, class->name);
+    printf("\tInstance variables:\n");
+    ASTinstanceVarDecList instancevars = class->instancevars;
+    while (instancevars != NULL){
+        printASTInstanceVar(instancevars->first);
+        instancevars = instancevars->rest;
+    }
+    
+    printf("\tFunctions:\n");
+    ASTfunctionDecList functiondecs = class->functiondecs;
+    while (functiondecs != NULL){
+        printASTFunctionDecls(functiondecs->first);
+        functiondecs = functiondecs->rest;
+    }
+}
+
+void printAST(ASTprogram program) {
+    printf("AST Classes:\n");
+    ASTclassList classes = program->classes;
+    while (classes != NULL){
+        printASTClassDef(classes->first);
+        classes = classes->rest;
+    }
 }
