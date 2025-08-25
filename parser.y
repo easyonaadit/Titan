@@ -18,6 +18,12 @@ ASTprogram program;
 // TODO: the AST parse tree for class_list is built in reverse order. pretty printing it is more diffcult this way.
 // TODO: figure out function vs variable types. right now variables can also be assigned a void type.
 // TODO: add test cases and build a rudimentary testing library.
+// TODO: support multi-dimentional arrays
+/** TODO: nested array variables can only support compile time constants right now.
+eg:
+foo.bar[10].c  -> allowed
+foo.bar[n].c  -> not allowed
+*/
 
 %}
 
@@ -72,7 +78,7 @@ ASTprogram program;
 %token <bool_value> TRUE FALSE
 %token <line_number> CLASS
 %token <line_number> OPEN_BRACES CLOSE_BRACES OPEN_PARAENTHESES CLOSE_PARAENTHESES IF ELSE RETURN OPEN_BRACKET CLOSE_BRACKET
-%token <line_number> PUBLIC PRIVATE PROTECTED COMMA
+%token <line_number> PUBLIC PRIVATE PROTECTED COMMA DOT
 %token <line_number> SEMICOLON ASSIGNMENT
 %token <string_value> FLOATING_TYPE INTEGER_TYPE BOOLEAN_TYPE VOID
 %token <line_number> GREATER_EQUALS GREATER_THAN LESSER_EQUALS LESSER_THAN EQUALS NOT_EQUALS PLUS MINUS MUL DIV
@@ -81,13 +87,13 @@ ASTprogram program;
 %type <ASTclass> s
 %type <ASTexpression> id exp c x f
 %type <line_number> access_modifier
-%type <string_value> type
+%type <string_value> type second_part
 %type <ASTclassList> class_list
 %type <ASTformalList> formals
 %type <ASTformal> formal_param
 %type <ASTstatementList> body else
 %type <ASTstatement> statement
-%type <ASTvariable> variable
+%type <ASTvariable> variable array something class_access
 %type <funcvardecl> decl_rest func_var_decl
 %type <func_var_decl_list> decls
 %start start
@@ -153,6 +159,19 @@ statement : variable ASSIGNMENT exp SEMICOLON { $$ = ASTAssignStm(1, $1, $3);}
 else : ELSE OPEN_BRACES body CLOSE_BRACES { $$ = $3;}
 
 variable : IDENTIFIER { $$ = ASTBaseVar(1, $1.value);}
+| class_access { $$ = $1;}
+| array { $$ = $1;}
+
+class_access : something DOT second_part { $$ = ASTClassVar(1, $1, $3.value);}
+
+second_part : IDENTIFIER { $$.value = $1.value;}
+| IDENTIFIER OPEN_BRACKET INTEGER_LITERAL CLOSE_BRACKET { $$.value = $1.value; $$.line_number = $3.value;}
+
+something : IDENTIFIER { $$ = ASTBaseVar(1, $1.value);}
+| array { $$ = $1;}
+| class_access { $$ = $1;}
+
+array : IDENTIFIER OPEN_BRACKET exp CLOSE_BRACKET { $$ = ASTArrayVar(1, ASTBaseVar(1, $1.value), $3);}
 
 type : INTEGER_TYPE { $$ = $1;}
 | FLOATING_TYPE { $$ = $1;}

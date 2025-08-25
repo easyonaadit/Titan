@@ -56,6 +56,7 @@ false             {yylval.line_number = current_line_number; return FALSE;}
 "["                 {yylval.line_number = current_line_number; return OPEN_BRACKET;}
 "]"                 {yylval.line_number = current_line_number; return CLOSE_BRACKET;}
 ","                 {yylval.line_number = current_line_number; return COMMA;}
+"."                 {yylval.line_number = current_line_number; return DOT;}
 "="                 {yylval.line_number = current_line_number; return ASSIGNMENT;}
 ";"                 {yylval.line_number = current_line_number; return SEMICOLON;}
 "+"                 {yylval.line_number = current_line_number; return PLUS;}
