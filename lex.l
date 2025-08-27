@@ -28,6 +28,7 @@ IDENTIFIER [a-zA-Z$_][a-zA-Z$_0-9]*
 
 %%
 class               {yylval.line_number = current_line_number; return CLASS;}
+new               {yylval.line_number = current_line_number; return NEW;}
 public               {yylval.line_number = current_line_number; return PUBLIC;}
 private               {yylval.line_number = current_line_number; return PRIVATE;}
 protected               {yylval.line_number = current_line_number; return PROTECTED;}
