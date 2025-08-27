@@ -85,9 +85,10 @@ foo.bar[n].c  -> not allowed
 
 %type <ASTprogram> start
 %type <ASTclass> s
+%type <ASTinstanceVarDecList> instance_var_decls
 %type <ASTexpression> id exp c x f
 %type <line_number> access_modifier
-%type <string_value> type second_part
+%type <string_value> type second_part type_identifier
 %type <ASTclassList> class_list
 %type <ASTformalList> formals
 %type <ASTformal> formal_param
@@ -99,10 +100,36 @@ foo.bar[n].c  -> not allowed
 %start start
 
 %%
-start : class_list { $$ = ASTProgram(/*line number = */ 1, $1); printAST($$);}
+start : class_list function_list { $$ = ASTProgram(/*line number = */ 1, $1, $2); printAST($$);}
 class_list : class_list s { $$ = ASTClassList(/*line number=*/ 1, $2, $1);}
 | { $$ = NULL;}
-s : access_modifier CLASS IDENTIFIER OPEN_BRACES decls CLOSE_BRACES { $$ = ASTClass($1, $3.value, $5.var_list, $5.func_list);}
+s : CLASS IDENTIFIER OPEN_BRACES instance_var_decls CLOSE_BRACES { $$ = ASTClass($1, $3.value, $5.var_list, $5.func_list);}
+
+instance_var_decls : instance_var_decls instance_var
+| ;
+
+instance_var : type_identifier IDENTIFIER array_brackets SEMICOLON
+
+array_brackets : OPEN_BRACKET CLOSE_BRACKET array_brackets
+| ;
+
+type_identifier : INTEGER_TYPE { $$ = $1;}
+| BOOLEAN_TYPE { $$ = $1;}
+| IDENTIFIER { $$ = $1;}
+
+void_type : VOID { $$ = $1;}
+
+type_function : type_identifier
+| void_type
+
+function_list : function_list function
+| ;
+
+function : type_function IDENTIFIER OPEN_PARAENTHESES formals CLOSE_PARAENTHESES SEMICOLON { $$.kind = Function_decl; $$.u.func = ASTPrototype(/*line number = */$1, "NULL", "NULL", $2);}
+| OPEN_PARAENTHESES formals CLOSE_PARAENTHESES OPEN_BRACES body CLOSE_BRACES { 
+    $$.kind = Function_decl;
+    $$.u.func = ASTFunctionDef(/*line number = */$1, "NULL", "NULL", $2, $5);}
+
 
 decls : decls func_var_decl {
     if ($2.kind == Var_decl){
@@ -129,13 +156,15 @@ decl_rest : SEMICOLON { $$.kind = Var_decl; $$.u.var = ASTInstanceVarDec($1, "NU
 | OPEN_BRACKET INTEGER_LITERAL CLOSE_BRACKET SEMICOLON { $$.kind = Var_decl; $$.u.var = ASTInstanceVarDec($1, "NULL", "NULL", 1);}
 | OPEN_BRACKET INTEGER_LITERAL CLOSE_BRACKET OPEN_BRACKET INTEGER_LITERAL CLOSE_BRACKET SEMICOLON { $$.kind = Var_decl; $$.u.var = ASTInstanceVarDec($1, "NULL", "NULL", 2);}
 | OPEN_PARAENTHESES formals CLOSE_PARAENTHESES SEMICOLON { $$.kind = Function_decl; $$.u.func = ASTPrototype(/*line number = */$1, "NULL", "NULL", $2);}
-| OPEN_PARAENTHESES formals CLOSE_PARAENTHESES OPEN_BRACES body CLOSE_BRACES { 
+| OPEN_PARAENTHESES formals CLOSE_PARAENTHESES block { 
     $$.kind = Function_decl;
     $$.u.func = ASTFunctionDef(/*line number = */$1, "NULL", "NULL", $2, $5);}
 
 access_modifier : PUBLIC
 | PRIVATE
 | PROTECTED
+
+block : OPEN_BRACES body CLOSE_BRACES
 
 formals : formals formal_param { $$ = ASTFormalList(1, $2, $1);}
 | formals COMMA { $$ = $1;}
@@ -149,14 +178,30 @@ body : body statement { $$ = ASTStatementList(1, $2, $1);}
 | { $$ = NULL;}
 
 statement : variable ASSIGNMENT exp SEMICOLON { $$ = ASTAssignStm(1, $1, $3);}
+| variable ASSIGNMENT READ_LINE SEMICOLON
+| PRINT OPEN_PARAENTHESES exp CLOSE_PARAENTHESES SEMICOLON
+| PRINTLN OPEN_PARAENTHESES CLOSE_PARAENTHESES SEMICOLON
+| variable ASSIGNMENT IDENTIFIER OPEN_PARAENTHESES actuals CLOSE_PARAENTHESES SEMICOLON { $$ = ASTAssignStm(1, );}
+| variable ASSIGNMENT NEW IDENTIFIER OPEN_PARAENTHESES CLOSE_PARAENTHESES SEMICOLON
+| variable ASSIGNMENT NEW IDENTIFIER OPEN_BRACKET exp CLOSE_BRACKET array_brackets SEMICOLON
 | IF OPEN_PARAENTHESES exp CLOSE_PARAENTHESES OPEN_BRACES body CLOSE_BRACES { $$ = ASTIfStm(1, $3, $6, NULL);}
 | IF OPEN_PARAENTHESES exp CLOSE_PARAENTHESES OPEN_BRACES body CLOSE_BRACES else { $$ = ASTIfStm(1, $3, $6, $8);}
+| WHILE OPEN_PARAENTHESES exp CLOSE_PARAENTHESES statement
+| DO statement WHILE OPEN_PARAENTHESES exp CLOSE_PARAENTHESES
+| FOR OPEN_PARAENTHESES for_init SEMICOLON for_exp SEMICOLON for_increment CLOSE_PARAENTHESES statement
+| IDENTIFIER OPEN_PARAENTHESES actuals CLOSE_PARAENTHESES SEMICOLON
+| variable PLUS PLUS
+| variable MINUS MINUS
+| OPEN_BRACES body CLOSE_BRACES
 | type IDENTIFIER ASSIGNMENT exp SEMICOLON { $$ = ASTVarDecStm(1, $1.value, $2.value, 0, $4);}
 | type IDENTIFIER OPEN_BRACKET CLOSE_BRACKET ASSIGNMENT exp SEMICOLON { $$ = ASTVarDecStm(1, $1.value, $2.value, 1, $6);}
 | type IDENTIFIER OPEN_BRACKET CLOSE_BRACKET OPEN_BRACKET CLOSE_BRACKET ASSIGNMENT exp SEMICOLON { $$ = ASTVarDecStm(1, $1.value, $2.value, 2, $8);}
 | RETURN exp SEMICOLON{ $$ = ASTReturnStm(1, $2);}
 
 else : ELSE OPEN_BRACES body CLOSE_BRACES { $$ = $3;}
+
+actuals : actuals variable
+| ;
 
 variable : IDENTIFIER { $$ = ASTBaseVar(1, $1.value);}
 | class_access { $$ = $1;}
@@ -177,6 +222,7 @@ type : INTEGER_TYPE { $$ = $1;}
 | FLOATING_TYPE { $$ = $1;}
 | BOOLEAN_TYPE { $$ = $1;}
 | VOID { $$ = $1;}
+| IDENTIFIER { $$ = $1;}
 
 exp : exp GREATER_THAN c { $$ = ASTOpExp($2, AST_GT, $1, $3);}
 | exp LESSER_THAN c { $$ = ASTOpExp($2, AST_LT, $1, $3);}
@@ -193,7 +239,7 @@ x : x MUL f { $$ = ASTOpExp($2, AST_MULTIPLY, $1, $3);}
 | f { $$ = $1;}
 f : id { $$ = $1;}
 | OPEN_PARAENTHESES exp CLOSE_PARAENTHESES { $$ = $2;}
-id : IDENTIFIER { $$ = ASTVarExp($1.line_number, ASTBaseVar($1.line_number, $1.value));}
+id : variable { $$ = ASTVarExp($1.line_number, $1);}
 | INTEGER_LITERAL { $$ = ASTIntLiteralExp($1.line_number, $1.value);}
 | TRUE { $$ = ASTBoolLiteralExp($1.line_number, 1);}
 | FALSE { $$ = ASTBoolLiteralExp($1.line_number, 0);}

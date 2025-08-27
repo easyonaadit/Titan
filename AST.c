@@ -1,19 +1,20 @@
 #include <stdio.h>
 #include "AST.h"
 
-ASTprogram ASTProgram(int line, ASTclassList classes) {
+ASTprogram ASTProgram(int line, ASTclassList classes, ASTfunctionDecList functiondecs) {
     ASTprogram retval = (ASTprogram) malloc(sizeof(struct ASTprogram_));
     retval->line = line;
     retval->classes = classes;
+    retval->functiondecs = functiondecs;
     return retval;
 }
 
-ASTclass ASTClass(int line, char *name, ASTinstanceVarDecList instancevars, ASTfunctionDecList functiondecs) {
+ASTclass ASTClass(int line, char *name, ASTinstanceVarDecList instancevars) {
     ASTclass retval = (ASTclass) malloc(sizeof(struct ASTclass_));
     retval->line = line;
     retval->name = strdup(name);
     retval->instancevars = instancevars;
-    retval->functiondecs = functiondecs;
+    // retval->functiondecs = functiondecs;
     return retval;
 }
 

@@ -27,13 +27,14 @@ AST_MULTIPLY, AST_DIVIDE} ASToperator;
 struct ASTprogram_ {
     int line;
     ASTclassList classes;
+    ASTfunctionDecList functiondecs;
 };
 
 struct ASTclass_ {
     int line;
     char *name;
     ASTinstanceVarDecList instancevars;
-    ASTfunctionDecList functiondecs;
+    // ASTfunctionDecList functiondecs;
 };
 
 struct ASTclassList_ {
@@ -187,8 +188,8 @@ struct ASTvariable_ {
     } u;
 };
 
-ASTprogram ASTProgram(int line, ASTclassList classes);
-ASTclass ASTClass(int line, char *name, ASTinstanceVarDecList instancevars, ASTfunctionDecList functiondecs);
+ASTprogram ASTProgram(int line, ASTclassList classes, ASTfunctionDecList functiondecs);
+ASTclass ASTClass(int line, char *name, ASTinstanceVarDecList instancevars);
 ASTclassList ASTClassList(int line, ASTclass first, ASTclassList rest);
 ASTinstanceVarDec ASTInstanceVarDec(int line, char *type, char *name, int arraydimension);
 ASTinstanceVarDecList ASTInstanceVarDecList(int line, ASTinstanceVarDec first, ASTinstanceVarDecList rest);
