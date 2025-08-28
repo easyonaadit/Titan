@@ -248,11 +248,11 @@ ASTvariable ASTBaseVar(int line, char *name) {
     return retval;
 }
 
-ASTvariable ASTClassVar(int line, ASTvariable base, char *instance) {
+ASTvariable ASTClassVar(int line, ASTvariable base, ASTvariable instance) {
     ASTvariable retval = (ASTvariable) malloc(sizeof(struct ASTvariable_));
     retval->line = line;
     retval->u.classvar.base = base;
-    retval->u.classvar.instance = strdup(instance);
+    retval->u.classvar.instance = instance;
     return retval;
 }
 
@@ -285,27 +285,27 @@ void printASTFunctionDecls(ASTfunctionDec function) {
 }
 
 void printASTClassDef(ASTclass class) {
-    printf("%d: Class %s\n", class->line, class->name);
-    printf("\tInstance variables:\n");
-    ASTinstanceVarDecList instancevars = class->instancevars;
-    while (instancevars != NULL){
-        printASTInstanceVar(instancevars->first);
-        instancevars = instancevars->rest;
-    }
+    // printf("%d: Class %s\n", class->line, class->name);
+    // printf("\tInstance variables:\n");
+    // ASTinstanceVarDecList instancevars = class->instancevars;
+    // while (instancevars != NULL){
+    //     printASTInstanceVar(instancevars->first);
+    //     instancevars = instancevars->rest;
+    // }
     
-    printf("\tFunctions:\n");
-    ASTfunctionDecList functiondecs = class->functiondecs;
-    while (functiondecs != NULL){
-        printASTFunctionDecls(functiondecs->first);
-        functiondecs = functiondecs->rest;
-    }
+    // printf("\tFunctions:\n");
+    // // ASTfunctionDecList functiondecs = class->functiondecs;
+    // while (functiondecs != NULL){
+    //     printASTFunctionDecls(functiondecs->first);
+    //     functiondecs = functiondecs->rest;
+    // }
 }
 
 void printAST(ASTprogram program) {
     printf("AST Classes:\n");
-    ASTclassList classes = program->classes;
-    while (classes != NULL){
-        printASTClassDef(classes->first);
-        classes = classes->rest;
-    }
+    // ASTclassList classes = program->classes;
+    // while (classes != NULL){
+    //     printASTClassDef(classes->first);
+    //     classes = classes->rest;
+    // }
 }

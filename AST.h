@@ -179,7 +179,7 @@ struct ASTvariable_ {
         } basevar;
         struct {
             ASTvariable base;
-            char *instance;
+            ASTvariable instance;
         } classvar;
         struct {
             ASTvariable base;
@@ -218,7 +218,7 @@ ASTexpression ASTNewExp(int line, char *name);
 ASTexpression ASTNewArrayExp(int line, char *name, ASTexpression size, int arraydimension);
 ASTexpressionList ASTExpressionList(int line, ASTexpression first, ASTexpressionList rest);
 ASTvariable ASTBaseVar(int line, char *name);
-ASTvariable ASTClassVar(int line, ASTvariable base, char *instance);
+ASTvariable ASTClassVar(int line, ASTvariable base, ASTvariable instance);
 ASTvariable ASTArrayVar(int line, ASTvariable base, ASTexpression index);
 
 void printAST(ASTprogram program);
