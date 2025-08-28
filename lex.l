@@ -32,6 +32,12 @@ new               {yylval.line_number = current_line_number; return NEW;}
 public               {yylval.line_number = current_line_number; return PUBLIC;}
 private               {yylval.line_number = current_line_number; return PRIVATE;}
 protected               {yylval.line_number = current_line_number; return PROTECTED;}
+"read()"               {yylval.line_number = current_line_number; return READ_LINE;}
+"print"               {yylval.line_number = current_line_number; return PRINT;}
+"println"               {yylval.line_number = current_line_number; return PRINTLN;}
+"do"               {yylval.line_number = current_line_number; return DO;}
+"while"               {yylval.line_number = current_line_number; return WHILE;}
+"for"               {yylval.line_number = current_line_number; return FOR;}
 return               {yylval.line_number = current_line_number; return RETURN;}
 if               {yylval.line_number = current_line_number; return IF;}
 else               {yylval.line_number = current_line_number; return ELSE;}
@@ -70,6 +76,8 @@ false             {yylval.line_number = current_line_number; return FALSE;}
 ">"                 {yylval.line_number = current_line_number; return GREATER_THAN;}
 "=="                 {yylval.line_number = current_line_number; return EQUALS;}
 "!="                 {yylval.line_number = current_line_number; return NOT_EQUALS;}
+"&&"                 {yylval.line_number = current_line_number; return AND;}
+"||"                 {yylval.line_number = current_line_number; return OR;}
 {IDENTIFIER}   {yylval.string_value.value = (char *)malloc(sizeof(char) * (strlen(yytext)+1));
                      strcpy(yylval.string_value.value,yytext);
                      yylval.string_value.line_number = current_line_number;
