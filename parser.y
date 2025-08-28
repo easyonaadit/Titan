@@ -107,9 +107,9 @@ foo.bar[n].c  -> not allowed
 %start start
 
 %%
-start : class_list function_list { $$ = ASTProgram(/*line number = */ 1, $1, $2); printf("CLAss is null2222\n");}
+start : class_list function_list { $$ = ASTProgram(/*line number = */ 1, $1, $2);}
 class_list : class_list s { $$ = ASTClassList(/*line number=*/ 1, $2, $1);}
-| { $$ = NULL;printf("CLAss is null\n");}
+| { $$ = NULL;}
 s : CLASS IDENTIFIER OPEN_BRACES instance_var_decls CLOSE_BRACES { $$ = ASTClass(1, $2.value, $4);}
 
 instance_var_decls : instance_var_decls instance_var { $$ = ASTInstanceVarDecList(1, $2, $1);}
@@ -130,7 +130,7 @@ type_function : type_identifier { $$ = $1;}
 | void_type { $$ = $1;}
 
 function_list : function_list function { $$ = ASTFunctionDecList(1, $2, $1);}
-| { $$ = NULL;printf("function is null\n");}
+| { $$ = NULL;}
 
 function : type_function IDENTIFIER OPEN_PARAENTHESES formals CLOSE_PARAENTHESES SEMICOLON { $$ = ASTPrototype(/*line number = */1, $1.value, $2.value, $4);}
 | type_function IDENTIFIER OPEN_PARAENTHESES formals CLOSE_PARAENTHESES OPEN_BRACES body CLOSE_BRACES { 
@@ -180,9 +180,9 @@ formal_param : type_identifier IDENTIFIER array_brackets { $$ = ASTFormal(1, $1.
 body : body statement { $$ = ASTStatementList(1, $2, $1);}
 | { $$ = NULL;}
 
-variable : IDENTIFIER { $$ = ASTBaseVar(1, $1.value);printf("MAKing th e VARIABLEEEEE!\n");}
-| class_access { $$ = $1;printf("MAKing th e VARIABLEEEEE!323432\n");}
-| array { $$ = $1;printf("MAKing th e dfskajdbkjbE!\n");}
+variable : IDENTIFIER { $$ = ASTBaseVar(1, $1.value);}
+| class_access { $$ = $1;}
+| array { $$ = $1;}
 
 class_access : something DOT something { $$ = ASTClassVar(1, $1, $3);}
 
@@ -199,16 +199,16 @@ statement : variable ASSIGNMENT exp SEMICOLON { $$ = ASTAssignStm(1, $1, $3);}
 | variable ASSIGNMENT READ_LINE SEMICOLON { $$ = ASTAssignStm(1, $1, NULL);}
 | PRINT OPEN_PARAENTHESES actuals CLOSE_PARAENTHESES SEMICOLON { $$ = ASTCallStm(1, "print", $3);}
 | PRINTLN OPEN_PARAENTHESES CLOSE_PARAENTHESES SEMICOLON { $$ = ASTCallStm(1, "println", NULL);}
-| variable ASSIGNMENT IDENTIFIER OPEN_PARAENTHESES actuals CLOSE_PARAENTHESES SEMICOLON { printf("inside the clal\n");$$ = ASTAssignStm(1, $1, ASTCallExp(1, $3.value, $5));printf("outside3 the clal\n");}
+| variable ASSIGNMENT IDENTIFIER OPEN_PARAENTHESES actuals CLOSE_PARAENTHESES SEMICOLON { $$ = ASTAssignStm(1, $1, ASTCallExp(1, $3.value, $5));}
 | variable ASSIGNMENT NEW type OPEN_PARAENTHESES CLOSE_PARAENTHESES SEMICOLON { $$ = ASTAssignStm(1, $1, ASTNewExp(1, $4.value));}
-| variable ASSIGNMENT NEW type OPEN_BRACKET exp CLOSE_BRACKET array_brackets SEMICOLON {printf("new array\n"); $$ = ASTAssignStm(1, $1, ASTNewArrayExp(1, $4.value, $6, $8+1));}
+| variable ASSIGNMENT NEW type OPEN_BRACKET exp CLOSE_BRACKET array_brackets SEMICOLON { $$ = ASTAssignStm(1, $1, ASTNewArrayExp(1, $4.value, $6, $8+1));}
 | IF OPEN_PARAENTHESES exp CLOSE_PARAENTHESES OPEN_BRACES body CLOSE_BRACES { $$ = ASTIfStm(1, $3, $6, NULL);}
 | IF OPEN_PARAENTHESES exp CLOSE_PARAENTHESES OPEN_BRACES body CLOSE_BRACES else { $$ = ASTIfStm(1, $3, $6, $8);}
 | WHILE OPEN_PARAENTHESES exp CLOSE_PARAENTHESES statement { $$ = ASTWhileStm(1, $3, $5);}
 | DO statement WHILE OPEN_PARAENTHESES exp CLOSE_PARAENTHESES { $$ = ASTDoWhileStm(1, $5, $2);}
 | FOR OPEN_PARAENTHESES for_init SEMICOLON for_exp SEMICOLON for_increment CLOSE_PARAENTHESES statement { $$ = ASTForStm(1, $3, $5, $7, $9);}
 | FOR OPEN_PARAENTHESES for_init SEMICOLON for_exp SEMICOLON for_increment CLOSE_PARAENTHESES SEMICOLON { $$ = ASTForStm(1, $3, $5, $7, NULL);}
-| IDENTIFIER OPEN_PARAENTHESES actuals CLOSE_PARAENTHESES SEMICOLON { printf("inside the call statement \n");$$ = ASTCallStm(1, $1.value, $3);printf("outside the call statement\n");}
+| IDENTIFIER OPEN_PARAENTHESES actuals CLOSE_PARAENTHESES SEMICOLON { $$ = ASTCallStm(1, $1.value, $3);}
 | OPEN_BRACES body CLOSE_BRACES { $$ = ASTBlockStm(1, $2);}
 | type IDENTIFIER array_brackets ASSIGNMENT exp SEMICOLON { $$ = ASTVarDecStm(1, $1.value, $2.value, $3, $5);}
 | type IDENTIFIER array_brackets SEMICOLON { $$ = ASTVarDecStm(1, $1.value, $2.value, $3, NULL);}
@@ -226,9 +226,9 @@ for_increment : variable ASSIGNMENT exp { $$ = ASTAssignStm(1, $1, $3);}
 
 else : ELSE OPEN_BRACES body CLOSE_BRACES { $$ = $3;}
 
-actuals : actuals exp { printf("inside the actuals\n");$$ = ASTExpressionList(1, $2, $1);printf("outside3 the acutal\n");}
+actuals : actuals exp { $$ = ASTExpressionList(1, $2, $1);}
 | actuals COMMA { $$ = $1;}
-| { $$ = NULL;printf("null actuals\n");}
+| { $$ = NULL;}
 
 
 type : INTEGER_TYPE { $$ = $1;}
