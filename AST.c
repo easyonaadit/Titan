@@ -264,11 +264,25 @@ ASTvariable ASTArrayVar(int line, ASTvariable base, ASTexpression index) {
     return retval;
 }
 
+void printASTStatement(ASTstatement statement) {
+    
+}
+
+void printASTBlock(ASTstatementList body) {
+    while (body != NULL)
+    {
+        printASTStatement(body->first);
+        body = body->rest;
+    }
+
+}
+
 void printASTInstanceVar(ASTinstanceVarDec instancevar) {
     printf("\t %d: (%s)%s\n", instancevar->line, instancevar->type, instancevar->name);
 }
 
 void printASTFunctionDecls(ASTfunctionDec function) {
+    if(function->body == NULL) return;
     printf("\t %d: %s %s(", function->line, function->returntype, function->name);
     ASTformalList formals = function->formals;
     while (formals != NULL) {
@@ -282,16 +296,17 @@ void printASTFunctionDecls(ASTfunctionDec function) {
         formals = formals->next;
     }
     printf(")\n");
+    printASTBlock(function->body);
 }
 
 void printASTClassDef(ASTclass class) {
-    // printf("%d: Class %s\n", class->line, class->name);
-    // printf("\tInstance variables:\n");
-    // ASTinstanceVarDecList instancevars = class->instancevars;
-    // while (instancevars != NULL){
-    //     printASTInstanceVar(instancevars->first);
-    //     instancevars = instancevars->rest;
-    // }
+    printf("%d: Class %s\n", class->line, class->name);
+    printf("\tInstance variables:\n");
+    ASTinstanceVarDecList instancevars = class->instancevars;
+    while (instancevars != NULL){
+        printASTInstanceVar(instancevars->first);
+        instancevars = instancevars->rest;
+    }
     
     // printf("\tFunctions:\n");
     // // ASTfunctionDecList functiondecs = class->functiondecs;
@@ -301,11 +316,19 @@ void printASTClassDef(ASTclass class) {
     // }
 }
 
+// void printASTFunctionDecs()
+
 void printAST(ASTprogram program) {
     printf("AST Classes:\n");
-    // ASTclassList classes = program->classes;
-    // while (classes != NULL){
-    //     printASTClassDef(classes->first);
-    //     classes = classes->rest;
-    // }
+    ASTclassList classes = program->classes;
+    while (classes != NULL){
+        printASTClassDef(classes->first);
+        classes = classes->rest;
+    }
+    printf("AST Functions:\n");
+    ASTfunctionDecList functiondecs = program->functiondecs;
+    while (functiondecs != NULL){
+        printASTFunctionDecls(functiondecs->first);
+        functiondecs = functiondecs->rest;
+    }
 }
