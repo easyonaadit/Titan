@@ -74,11 +74,21 @@ ASTfunctionDec ASTPrototype(int line, char *returntype, char *name, ASTformalLis
 }
 
 ASTfunctionDecList ASTFunctionDecList(int line, ASTfunctionDec first, ASTfunctionDecList rest) {
+    if(!rest) {
+        ASTfunctionDecList retval = (ASTfunctionDecList) malloc(sizeof(struct ASTfunctionDecList_));
+        retval->line = line;
+        retval->first = first;
+        retval->rest = NULL;
+        return retval;
+    }
+    ASTfunctionDecList temp = rest;
+    while(temp->rest != NULL) temp = temp->rest;
     ASTfunctionDecList retval = (ASTfunctionDecList) malloc(sizeof(struct ASTfunctionDecList_));
     retval->line = line;
     retval->first = first;
-    retval->rest = rest;
-    return retval;
+    retval->rest = NULL;
+    temp->rest = retval;
+    return rest;
 }
 
 ASTformal ASTFormal(int line, char *type, char *name, int arraydimension) {
