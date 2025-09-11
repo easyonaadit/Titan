@@ -1,3 +1,6 @@
+#ifndef AST_H
+#define AST_H
+
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -222,3 +225,5 @@ ASTvariable ASTClassVar(int line, ASTvariable base, ASTvariable instance);
 ASTvariable ASTArrayVar(int line, ASTvariable base, ASTexpression index);
 
 void printAST(ASTprogram program);
+
+#endif

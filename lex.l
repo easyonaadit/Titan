@@ -94,8 +94,8 @@ false             {yylval.line_number = current_line_number; return FALSE;}
 "/*"                {BEGIN(COMMENT);}
 <COMMENT>"*/"       {BEGIN(INITIAL);}
 <COMMENT>.          {}
-<COMMENT>\n         {}
-"//"[^\n]*\n        {}
+<COMMENT>\n         {newLine();}
+"//"[^\n]*\n        {newLine();}
 %%
 
 int yywrap(){return 1;}

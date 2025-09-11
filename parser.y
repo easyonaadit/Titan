@@ -3,6 +3,7 @@
 // bison -y -d parser.y
 // ----------------------------------
 #include "AST.h"
+#include "sema.h"
 extern int current_line_number;
 extern FILE *yyin;
 #define yywrap() 1
@@ -107,7 +108,7 @@ foo.bar[n].c  -> not allowed
 %start start
 
 %%
-start : class_list function_list { $$ = ASTProgram(/*line number = */ 1, $1, $2); printAST($$);}
+start : class_list function_list { $$ = ASTProgram(/*line number = */ 1, $1, $2); printAST($$); analyzeProgram($$);}
 class_list : class_list s { $$ = ASTClassList(/*line number=*/ 1, $2, $1);}
 | { $$ = NULL;}
 s : CLASS IDENTIFIER OPEN_BRACES instance_var_decls CLOSE_BRACES { $$ = ASTClass(1, $2.value, $4);}
